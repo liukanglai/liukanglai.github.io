@@ -40,6 +40,9 @@ jobs:
           }
           build baseline 0.111.3 b382aacb522a470455ab771d0e8296e42488d3ea4e61fe49c11c32ec7fb6ee8b
           build candidate 0.172.4 e7a5c3373338eea0dad89f13a612ea2885cf60b25d72f33ce772f4a6f9a82a14
+      - name: Apply production compatibility paths
+        working-directory: candidate
+        run: python3 .github/scripts/prepare_pages.py "$RUNNER_TEMP/candidate/site"
       - name: Compare published paths and indexes
         shell: bash
         run: |

@@ -65,14 +65,11 @@ jobs:
           rm -f -- public/posts/computer/language/python/object_oriented_programming/index.html
           rm -f -- public/posts/computer/language/python/type_operators_expressions/index.html
           rm -f -- public/tags/first/page/21/index.html
-          legacy=public/posts/computer/web/web-projects/test-site/index.html
-          if [[ -f "$legacy" ]]; then
-            sed -i '\|<a class="next" href="http://localhost:1313/posts/diary/|,\|</a>|d' "$legacy"
-          fi
           hugo \
             --gc \
             --minify \
             --baseURL "${{ steps.pages.outputs.base_url }}/"          
+          python3 .github/scripts/prepare_pages.py public
           test ! -e public/posts/diary
           for index in public/index.json public/index.xml public/sitemap.xml; do
             test -s "$index"

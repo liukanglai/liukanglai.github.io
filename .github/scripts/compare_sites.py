@@ -43,10 +43,10 @@ def indexes(root):
 
 
 class Images(HTMLParser):
-    def __init__(self, page, files):
+    def __init__(self, page, root):
         super().__init__()
         self.base = urljoin(BASE, quote(page))
-        self.files = files
+        self.root = root
         self.broken = 0
 
     def handle_starttag(self, tag, attrs):
@@ -55,7 +55,7 @@ class Images(HTMLParser):
             if src and src.strip():
                 try:
                     path = local_path(src, self.base)
-                    self.broken += path is not None and path not in self.files
+                    self.broken += path is not None and not (self.root / path).is_file()
                 except ValueError:
                     self.broken += 1
 
@@ -74,12 +74,12 @@ def scan(root, label):
             text = (root / p).read_text(encoding="utf-8", errors="replace")
             diary += bool(DIARY.search(unquote(text)))
             if p in html:
-                parser = Images(p, files)
+                parser = Images(p, root)
                 parser.feed(text)
                 parser.close()
                 broken += parser.broken
     print(f"{label}: missing_pages={missing} diary_hits={diary} broken_images={broken}")
-    return groups, html, static, not (missing or diary)
+    return groups, html, static, not (missing or diary or (label == "new" and broken))
 
 
 def diff(name, old, new):
@@ -101,7 +101,8 @@ def compare(old, new):
     removed, added = diff("static", old_static, new_static)
     moved = hashes(old, removed) & hashes(new, added)
     print(f"static: content_matched_moves={sum(moved.values())}")
-    return 0 if old_ok and new_ok and before == after else 1
+    missing_static = any(not (new / p).is_file() for p in removed)
+    return 0 if old_ok and new_ok and before == after and not missing_static else 1
 
 
 if __name__ == "__main__":
