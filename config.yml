@@ -2,6 +2,7 @@ baseURL: "https://liukanglai.github.io/"
 title: My Blog Site
 paginate: 5
 theme: paper
+ignoreFiles: ['(?i)(^|/)posts/diary(/|$)']
 
 enableInlineShortcodes: true
 enableRobotsTXT: true

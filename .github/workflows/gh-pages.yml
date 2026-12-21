@@ -54,10 +54,26 @@ jobs:
           HUGO_ENVIRONMENT: production
           HUGO_ENV: production
         run: |
+          # The checkout includes old generated files. Rebuild both paginators.
+          rm -rf -- public/posts/diary public/page public/posts/page
+          legacy=public/posts/computer/web/web-projects/test-site/index.html
+          if [[ -f "$legacy" ]]; then
+            sed -i '\|<a class="next" href="http://localhost:1313/posts/diary/|,\|</a>|d' "$legacy"
+          fi
           hugo \
             --gc \
             --minify \
             --baseURL "${{ steps.pages.outputs.base_url }}/"          
+          test ! -e public/posts/diary
+          for index in public/index.json public/index.xml public/sitemap.xml; do
+            test -s "$index"
+          done
+          if grep -rilF --include='*.html' --include='*.json' --include='*.xml' '/posts/diary/' public; then
+            echo "::error::Diary links remain in the published site"
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
