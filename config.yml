@@ -1,8 +1,9 @@
 baseURL: "https://liukanglai.github.io/"
 title: My Blog Site
-paginate: 5
+pagination:
+  pagerSize: 5
 theme: paper
-ignoreFiles: ['(?i)(^|/)posts/diary(/|$)']
+ignoreFiles: ['(?i)(^|/)posts/diary(/|$)', '(?i)[.]html$']
 
 enableInlineShortcodes: true
 enableRobotsTXT: true
@@ -19,7 +20,7 @@ minify:
 
 languages:
   en:
-    languageName: "English"
+    label: "English"
     weight: 1
     taxonomies:
       category: categories

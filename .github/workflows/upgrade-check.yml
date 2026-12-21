@@ -1,0 +1,49 @@
+name: Compare Hugo builds
+on:
+  push:
+    branches: [upgrade/hugo-papermod]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HUGO_ENVIRONMENT: production
+      HUGO_ENV: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: b32ee12028869d934175824015a41106bbd088f2
+          path: baseline
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          path: candidate
+          submodules: recursive
+          persist-credentials: false
+      - name: Build both revisions into clean directories
+        shell: bash
+        run: |
+          set -euo pipefail
+          build() {
+            local source=$1 version=$2 checksum=$3
+            local dir="$RUNNER_TEMP/$source"
+            mkdir -p "$dir"
+            curl -fsSL --retry 2 "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_extended_${version}_linux-amd64.tar.gz" -o "$dir/hugo.tar.gz"
+            echo "$checksum  $dir/hugo.tar.gz" | sha256sum -c -
+            tar -xzf "$dir/hugo.tar.gz" -C "$dir" hugo
+            "$dir/hugo" --source "$source" --destination "$dir/site" --minify --baseURL https://liukanglai.github.io/
+          }
+          build baseline 0.111.3 b382aacb522a470455ab771d0e8296e42488d3ea4e61fe49c11c32ec7fb6ee8b
+          build candidate 0.172.4 e7a5c3373338eea0dad89f13a612ea2885cf60b25d72f33ce772f4a6f9a82a14
+      - name: Compare published paths and indexes
+        shell: bash
+        run: |
+          set -eo pipefail
+          python3 candidate/.github/scripts/compare_sites.py "$RUNNER_TEMP/baseline/site" "$RUNNER_TEMP/candidate/site" | while IFS= read -r line; do
+            echo "::notice::$line"
+          done
