@@ -56,6 +56,15 @@ jobs:
         run: |
           # The checkout includes old generated files. Rebuild both paginators.
           rm -rf -- public/posts/diary public/page public/posts/page
+          # Remove tracked HTML for draft posts before Hugo regenerates published pages.
+          rm -f -- public/posts/computer/language/c-cpp/c-cpp/datastructures/list/doublepoint/index.html
+          rm -f -- public/posts/computer/language/c-cpp/unix-system-interface/index.html
+          rm -f -- public/posts/computer/language/python/controlflow/index.html
+          rm -f -- public/posts/computer/language/python/file/index.html
+          rm -f -- public/posts/computer/language/python/fuctions/index.html
+          rm -f -- public/posts/computer/language/python/object_oriented_programming/index.html
+          rm -f -- public/posts/computer/language/python/type_operators_expressions/index.html
+          rm -f -- public/tags/first/page/21/index.html
           legacy=public/posts/computer/web/web-projects/test-site/index.html
           if [[ -f "$legacy" ]]; then
             sed -i '\|<a class="next" href="http://localhost:1313/posts/diary/|,\|</a>|d' "$legacy"

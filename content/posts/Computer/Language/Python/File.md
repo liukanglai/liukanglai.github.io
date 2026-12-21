@@ -1,6 +1,6 @@
 ---
 title: ""
-draft: false
+draft: true
 tags: ["first"]
 author: "liukanglai"
 # author: ["Me", "You"] # multiple authors
