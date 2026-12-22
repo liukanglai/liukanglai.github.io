@@ -1,0 +1,54 @@
+.reading-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+    z-index: 100;
+}
+
+.post-single > details.toc.reading-sidebar {
+    position: fixed;
+    top: calc(var(--header-height) + 1rem);
+    right: 16px;
+    width: var(--reading-width);
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.post-single > details.reading-sidebar > .inner {
+    /* Reserve space for the summary and the bottom-right back-to-top button. */
+    max-height: calc(100vh - var(--header-height) - 11rem);
+    margin: 0 0.5rem;
+    padding: 0 0.25rem 0.5rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.post-single > details.reading-sidebar ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.post-single > details.reading-sidebar ul ul {
+    margin-inline-start: 0.625rem;
+}
+
+.post-single > details.reading-sidebar a {
+    display: block;
+    padding: 0.25rem 0.5rem;
+    border-inline-start: 2px solid transparent;
+    overflow-wrap: anywhere;
+    color: var(--secondary);
+}
+
+.post-single > details.reading-sidebar a[aria-current="location"] {
+    color: var(--primary);
+    border-inline-start-color: currentColor;
+    background: var(--theme);
+}
