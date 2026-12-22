@@ -18,9 +18,11 @@ minify:
   disableXML: true
   # minifyOutput: true
 
+defaultContentLanguage: zh
+hasCJKLanguage: true
 languages:
-  en:
-    label: "English"
+  zh:
+    label: "简体中文"
     weight: 1
     taxonomies:
       category: categories
@@ -28,16 +30,16 @@ languages:
       series: series
     menu:
       main:
-        - name: Archive
+        - name: 归档
           url: archives
           weight: 5
-        - name: Search
+        - name: 搜索
           url: search/
           weight: 10
-        - name: Tags
+        - name: 标签
           url: tags/
           weight: 10
-        - name: Github
+        - name: GitHub
           url: https://github.com/liukanglai
 
 outputs:
@@ -52,6 +54,7 @@ params:
   author: liukanglai
   # author: ["Me", "You"] # multiple authors
 
+  DateFormat: "2006-01-02"
   defaultTheme: dark
   # disableThemeToggle: true
   ShowShareButtons: false
@@ -74,9 +77,9 @@ params:
     # imageWidth: 120
     # imageHeight: 120
     buttons:
-      - name: Archives
+      - name: 归档
         url: archives
-      - name: Tags
+      - name: 标签
         url: tags
 
   homeInfoParams:
@@ -100,7 +103,7 @@ params:
 
   editPost:
     URL: "https://github.com/liukanglai/liukanglai.github.io/tree/main/content"
-    Text: "Suggest Changes" # edit text
+    Text: "建议修改"
     appendFilePath: true # to append file path to Edit link
 
   assets:
