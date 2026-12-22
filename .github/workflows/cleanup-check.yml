@@ -1,0 +1,116 @@
+name: Verify clean Pages build
+on:
+  push:
+    branches: [cleanup/hugo-output]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HUGO_ENV: production
+      HUGO_ENVIRONMENT: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: fffa0baeed263bafc5dc82d9a4fad5def2706b2f
+          path: baseline
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: d1691b3dae87741d7e3a37251df986eeea41fc1c
+          path: candidate
+          submodules: recursive
+          persist-credentials: false
+      - name: Install Hugo
+        run: |
+          curl -fsSL --retry 2 https://github.com/gohugoio/hugo/releases/download/v0.172.4/hugo_extended_0.172.4_linux-amd64.deb -o "$RUNNER_TEMP/hugo.deb"
+          echo "2a3a7b59981575b740f3356a4a3e1977a93d17bdd992420da37b4334b745a00c  $RUNNER_TEMP/hugo.deb" | sha256sum -c -
+          sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
+          echo "PUBLISH_DIR=$RUNNER_TEMP/site" >> "$GITHUB_ENV"
+      - name: Build previous production tree
+        working-directory: baseline
+        run: |
+          # The checkout includes old generated files. Rebuild both paginators.
+          rm -rf -- public/posts/diary public/page public/posts/page
+          # Remove tracked HTML for draft posts before Hugo regenerates published pages.
+          rm -f -- public/posts/computer/language/c-cpp/c-cpp/datastructures/list/doublepoint/index.html
+          rm -f -- public/posts/computer/language/c-cpp/unix-system-interface/index.html
+          rm -f -- public/posts/computer/language/python/controlflow/index.html
+          rm -f -- public/posts/computer/language/python/file/index.html
+          rm -f -- public/posts/computer/language/python/fuctions/index.html
+          rm -f -- public/posts/computer/language/python/object_oriented_programming/index.html
+          rm -f -- public/posts/computer/language/python/type_operators_expressions/index.html
+          rm -f -- public/tags/first/page/21/index.html
+          hugo \
+            --gc \
+            --minify \
+            --baseURL "https://liukanglai.github.io/"
+          python3 .github/scripts/prepare_pages.py public
+          test ! -e public/posts/diary
+          for index in public/index.json public/index.xml public/sitemap.xml; do
+            test -s "$index"
+          done
+          if grep -rilF --include='*.html' --include='*.json' --include='*.xml' '/posts/diary/' public; then
+            echo "::error::Diary links remain in the published site"
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
+      - name: Build clean release
+        working-directory: candidate
+        run: |
+          test ! -e "$PUBLISH_DIR"
+          hugo --gc --minify --destination "$PUBLISH_DIR" \
+            --baseURL "https://liukanglai.github.io/"
+          python3 .github/scripts/prepare_pages.py "$PUBLISH_DIR"
+          test ! -e "$PUBLISH_DIR/posts/diary"
+          for index in index.json index.xml sitemap.xml; do
+            test -s "$PUBLISH_DIR/$index"
+          done
+          if grep -rilF --include='*.html' --include='*.json' --include='*.xml' '/posts/diary/' "$PUBLISH_DIR"; then
+            echo "::error::Diary links remain in the published site"
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
+      - name: Enforce exact path and index agreement
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from collections import Counter
+          import os
+          old = Path("baseline/public")
+          new = Path(os.environ["PUBLISH_DIR"])
+          def paths(site):
+              return {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()}
+          expected = {
+              "assets/css/stylesheet.dc96e9e0118e5e264a03d68b104df6ae869cfb73c61f5f89dd91aeb16b0d8c03.css",
+              "assets/js/search.fc4d3d259dc135ab09b5eda7510566d64eb9fe1769e5f728f1b0a7e2a992b39e.js",
+              "config/lvim/config.lua",
+              "config/lvim/lua/key.lua",
+              "config/lvim/lua/lsp.lua",
+              "config/lvim/lua/plugins.lua",
+              "config/lvim/lua/setting.lua",
+              "config/lvim/lua/treesitter.lua",
+              "config/lvim/plugin/packer_compiled.lua",
+              "posts/computer/language/java/java/idea/out/production/demo/me/t1/test1_2_liukanglai/index.html",
+              "posts/computer/language/java/java/idea/src/me/t1/test1_2_liukanglai/index.html",
+              "posts/computer/language/python/python/flask/templates/form/index.html",
+              "posts/computer/language/python/python/flask/templates/home/index.html",
+              "posts/computer/language/python/python/flask/templates/signin-ok/index.html",
+          }
+          a, b = paths(old), paths(new)
+          removed = a - b
+          extra = removed - expected
+          case = {x.lower() for x in b}
+          print(f"::notice::previous={len(a)}, fresh={len(b)}, approved={len(removed & expected)}, unexpected={len(extra)}, case_only={sum(x.lower() in case for x in extra)}, added={len(b-a)}")
+          if extra: print("::notice::Unexpected types " + str(Counter(Path(x).suffix for x in extra)))
+          assert removed == expected and not b-a
+          for f in ("index.xml", "sitemap.xml", "index.json"):
+              assert (old/f).read_bytes() == (new/f).read_bytes(), f
+          print("::notice::All three indexes identical; all remaining paths preserved")
+          PY
+          python3 candidate/.github/scripts/compare_sites.py "$PUBLISH_DIR" "$PUBLISH_DIR"
