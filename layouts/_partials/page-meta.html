@@ -1,0 +1,23 @@
+{{- /* Keep display-only metadata separate from article titles and the search index. */ -}}
+{{- $title := .Title | strings.TrimSpace -}}
+{{- if and (not $title) .IsPage .File -}}
+  {{- $name := .File.ContentBaseName -}}
+  {{- $dir := path.Base (path.Dir .File.Path) -}}
+  {{- if eq (lower $dir) (lower $name) -}}
+    {{- $dir = path.Base (path.Dir (path.Dir .File.Path)) -}}
+  {{- end -}}
+  {{- $title = printf "%s / %s" $dir $name -}}
+{{- end -}}
+{{- $title = $title | default site.Title -}}
+{{- $description := .Description | strings.TrimSpace -}}
+{{- if and (not $description) .IsPage -}}
+  {{- $description = .Summary | plainify | htmlUnescape -}}
+{{- end -}}
+{{- $description = replaceRE `\s+` " " $description | strings.TrimSpace -}}
+{{- if not $description -}}
+  {{- $description = cond .IsPage $title site.Params.description -}}
+{{- end -}}
+{{- if gt (strings.RuneCount $description) 160 -}}
+  {{- $description = printf "%s…" (substr $description 0 159) -}}
+{{- end -}}
+{{- return (dict "title" $title "description" $description) -}}

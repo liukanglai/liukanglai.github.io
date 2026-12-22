@@ -1,0 +1,55 @@
+.post-content img[data-intrinsic] {
+    height: auto;
+}
+
+.post-content img.zoomable {
+    cursor: zoom-in;
+}
+
+.post-content img.zoomable:focus-visible,
+.image-zoom button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+html.image-zoom-open,
+html.image-zoom-open body {
+    overflow: hidden;
+}
+
+dialog.image-zoom {
+    max-width: 96vw;
+    max-height: 84vh;
+    max-height: 84dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.image-zoom::backdrop {
+    background: rgba(0, 0, 0, 0.82);
+}
+
+.image-zoom img {
+    display: block;
+    max-width: none;
+    max-height: none;
+    height: auto;
+    background: var(--theme);
+}
+
+.image-zoom button {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--theme);
+    color: var(--primary);
+    font: 30px/1 sans-serif;
+    cursor: pointer;
+}
