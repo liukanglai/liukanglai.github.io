@@ -111,6 +111,11 @@ params:
 
 markup:
   goldmark:
+    extensions:
+      passthrough:
+        enable: true
+        delimiters:
+          block: [["$$", "$$"]]
     renderer:
       unsafe: true
   highlight:
