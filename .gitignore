@@ -4,3 +4,5 @@
 *.out
 nweb.log
 webserver.log
+/.drafts/
+__pycache__/

@@ -1,12 +1,8 @@
 ---
 title: "{{ replace .Name "-" " " | title }}"
 date: {{ .Date }}
-draft: false
-tags: ["first"]
+draft: true
+tags: []
 author: "liukanglai"
-description: " "
----
-
-## j
-
+description: ""
 ---
