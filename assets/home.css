@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(100% - 12vw,1020px);background:#faf7ee;color:#193f35;font:16px/1.6 Georgia,"Times New Roman","Songti SC","Noto Serif CJK SC",SimSun,serif;padding-bottom:48px}
+a{color:inherit;text-decoration:none}a:hover,a:focus-visible{color:#ab412e}
+nav,header,h1,h2,article a{display:flex;align-items:center}
+nav{gap:clamp(20px,3vw,38px);border-bottom:1px solid #c7cbbf;padding:24px 0;font-size:16px}
+nav svg{margin-right:auto;width:54px}
+nav a{padding-block:5px}
+header{justify-content:space-between;padding:42px 0 48px}
+.name{flex:none}
+h1{font-size:clamp(48px,6.5vw,82px);font-weight:400;letter-spacing:-.045em;line-height:1.2;margin:0}
+.seal{width:.41em;margin-left:.23em;transform:rotate(-4deg)}
+p{margin:18px 0 21px;font-size:clamp(17px,1.65vw,21px);letter-spacing:.12em}
+.words{font-size:15px;word-spacing:.53em;color:#516958}
+.scene{width:56%;height:auto}
+h2{margin:0;border-bottom:1px solid #446456;gap:12px;font-size:20px;letter-spacing:.13em;padding-bottom:15px;font-weight:600}
+h2:before{content:"";width:8px;height:8px;background:#b44830;transform:rotate(45deg);margin:0 2px}
+article a{gap:5%;padding:23px 0;border-bottom:1px solid #d5d6ca}
+time{font-size:16px;color:#627369;letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+strong{font-weight:600;font-size:24px;line-height:1.36}
+small{display:block;font-size:15px;color:#56675d;margin-top:5px}
+article svg{margin-left:auto;width:25px;flex:none}
+@media(max-width:760px){
+body{width:89%}nav{padding:13px 0;gap:0;justify-content:space-between;font-size:14px}nav svg{margin:0;width:36px}
+header{flex-direction:column;padding:27px 0 19px;gap:14px;text-align:center}h1{justify-content:center;font-size:clamp(45px,13vw,62px)}p{margin:10px 0;font-size:16px}.words{font-size:14px;word-spacing:.45em}.scene{width:min(100%,420px)}
+h2{font-size:17px;padding-bottom:10px}article a{position:relative;display:block;padding:18px 0}article svg{display:none}time{position:absolute;right:0;top:22px;font-size:13px}strong{display:block;font-size:20px;padding-right:86px}small{font-size:14px}
+}
+nav .home{margin-right:auto;display:flex}
+article div{min-width:0;overflow-wrap:anywhere}
+.pages{display:grid;grid-template-columns:1fr auto 1fr;border:0;color:#466355}
+.pages span{grid-column:2;text-align:center}
+.pages a[rel=next]{grid-column:3;text-align:right}
+@media(max-width:760px){nav .home{margin:0}nav a{padding-block:10px}}
