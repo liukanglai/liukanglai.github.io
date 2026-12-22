@@ -1,2 +1,0 @@
-public class InterviewZW11 {
-}

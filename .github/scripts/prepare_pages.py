@@ -6,15 +6,6 @@ from pathlib import Path
 
 
 def prepare(site):
-    # Tracked public/ files survive Hugo builds even when HTML input is ignored.
-    for page in (
-        "language/python/python/a-simple-web/templates",
-        "language/python/python/pycharmprojects/flaskproject/templates",
-        "web/web-projects/liukanglai.github.io",
-        "web/web-projects/test-site",
-    ):
-        (site / "posts/computer" / page / "index.html").unlink(missing_ok=True)
-
     # New Hugo nests these resources under a page bundle. Keep old links
     # without copying unpublished sources from the project directory.
     bundle = site / "posts/computer/language/python/python"

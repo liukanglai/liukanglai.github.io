@@ -6,3 +6,8 @@ nweb.log
 webserver.log
 /.drafts/
 __pycache__/
+
+# Hugo build output and cache
+/public/
+/resources/_gen/
+/.hugo_build.lock

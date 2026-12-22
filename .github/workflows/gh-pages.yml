@@ -53,28 +53,17 @@ jobs:
           # For maximum backward compatibility with Hugo modules
           HUGO_ENVIRONMENT: production
           HUGO_ENV: production
+          PUBLISH_DIR: ${{ runner.temp }}/site
         run: |
-          # The checkout includes old generated files. Rebuild both paginators.
-          rm -rf -- public/posts/diary public/page public/posts/page
-          # Remove tracked HTML for draft posts before Hugo regenerates published pages.
-          rm -f -- public/posts/computer/language/c-cpp/c-cpp/datastructures/list/doublepoint/index.html
-          rm -f -- public/posts/computer/language/c-cpp/unix-system-interface/index.html
-          rm -f -- public/posts/computer/language/python/controlflow/index.html
-          rm -f -- public/posts/computer/language/python/file/index.html
-          rm -f -- public/posts/computer/language/python/fuctions/index.html
-          rm -f -- public/posts/computer/language/python/object_oriented_programming/index.html
-          rm -f -- public/posts/computer/language/python/type_operators_expressions/index.html
-          rm -f -- public/tags/first/page/21/index.html
-          hugo \
-            --gc \
-            --minify \
-            --baseURL "${{ steps.pages.outputs.base_url }}/"          
-          python3 .github/scripts/prepare_pages.py public
-          test ! -e public/posts/diary
-          for index in public/index.json public/index.xml public/sitemap.xml; do
-            test -s "$index"
+          test ! -e "$PUBLISH_DIR"
+          hugo --gc --minify --destination "$PUBLISH_DIR" \
+            --baseURL "${{ steps.pages.outputs.base_url }}/"
+          python3 .github/scripts/prepare_pages.py "$PUBLISH_DIR"
+          test ! -e "$PUBLISH_DIR/posts/diary"
+          for index in index.json index.xml sitemap.xml; do
+            test -s "$PUBLISH_DIR/$index"
           done
-          if grep -rilF --include='*.html' --include='*.json' --include='*.xml' '/posts/diary/' public; then
+          if grep -rilF --include='*.html' --include='*.json' --include='*.xml' '/posts/diary/' "$PUBLISH_DIR"; then
             echo "::error::Diary links remain in the published site"
             exit 1
           else
@@ -83,7 +72,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./public
+          path: ${{ runner.temp }}/site
 
   # Deployment job
   deploy:
